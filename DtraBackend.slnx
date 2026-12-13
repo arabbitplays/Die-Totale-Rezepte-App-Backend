@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DtraBackend/DtraBackend.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DtraBackend.Tests/DtraBackend.Tests.csproj" />
+  </Folder>
+</Solution>

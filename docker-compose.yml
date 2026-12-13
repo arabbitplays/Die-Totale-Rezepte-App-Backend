@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dtra-backend
+    ports:
+      - "8081:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-dtra};Username=${POSTGRES_USER:-dtra};Password=${POSTGRES_PASSWORD:-secret}"
+      DTRA_USER_USERNAME: ${DTRA_USER_USERNAME:-user}
+      DTRA_USER_PASSWORD: ${DTRA_USER_PASSWORD:-secret}
+      SeedData__Enabled: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: dtra-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dtra}
+      POSTGRES_USER: ${POSTGRES_USER:-dtra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
